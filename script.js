@@ -2,7 +2,7 @@ let menuBtn = document.querySelector('#menu-btn');
 let navbar = document.querySelector('.header .navbar');
 
 // tandai halaman yang sedang dibuka, beserta menu induknya
-const page = location.pathname.split('/').pop() || 'home.html';
+const page = (location.pathname.split('/').pop() || 'home.html').replace('index.html', 'home.html');
 document.querySelectorAll(`.header .navbar a[href="${page}"]`).forEach(anchor => {
     for (let li = anchor.closest('li'); li; li = li.parentElement.closest('li')) {
         li.querySelector(':scope > a').classList.add('current');
