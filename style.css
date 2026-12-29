@@ -1297,10 +1297,6 @@ section {
 }
 
 /* sejajarkan posisi kepala pada foto yang ruang atasnya terlalu lebar */
-.team .box-container .box img[src$="woman_1.jpg"] {
-    object-position: center 60%;
-}
-
 .team .box-container .box img[src$="man_4.jpeg"] {
     object-position: center 80%;
 }
