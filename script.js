@@ -1,6 +1,14 @@
 let menuBtn = document.querySelector('#menu-btn');
 let navbar = document.querySelector('.header .navbar');
 
+// tandai halaman yang sedang dibuka, beserta menu induknya
+const page = location.pathname.split('/').pop() || 'home.html';
+document.querySelectorAll(`.header .navbar a[href="${page}"]`).forEach(anchor => {
+    for (let li = anchor.closest('li'); li; li = li.parentElement.closest('li')) {
+        li.querySelector(':scope > a').classList.add('current');
+    }
+});
+
 function mobileView() {
     return window.innerWidth <= 768;
 }
@@ -89,7 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 document.querySelectorAll('input[type="number"]').forEach(inputNumber => {
     inputNumber.oninput = () => {
-        if (inputNumber.value.length > inputNumber.maxLength) {
+        if (inputNumber.maxLength > 0 && inputNumber.value.length > inputNumber.maxLength) {
             inputNumber.value = inputNumber.value.slice(0, inputNumber.maxLength);
         }
     };
@@ -105,6 +113,8 @@ if (document.querySelector('.emi-calculation')) {
 
     calculate.onclick = (e) => {
         e.preventDefault();
+
+        if (!calculate.form.reportValidity()) return;
 
         let isYear = document.getElementById('year').checked;
         let isMonth = document.getElementById('month').checked;
@@ -146,21 +156,14 @@ if (document.querySelector('.emi-calculation')) {
     }
 }
 
-if (document.querySelector('.reviews')) {
-    const reviews_slider = document.querySelector('.reviews .reviews-slider');
-    const slides = reviews_slider.querySelectorAll('.slide');
-    const lebar_slide = slides[0].clientWidth + 20; // 20px jarak antar slide
+if (document.querySelector('.riviews')) {
+    const slider = document.querySelector('.riviews .riview-slider');
+    const step = () => slider.querySelector('.slide').offsetWidth + 20; // 20px jarak antar slide
 
-    const nextBtn = document.getElementById('next-btn');
-    const prevBtn = document.getElementById('prev-btn');
-
-    // Bisa juga set di CSS: .reviews-slider { scroll-behavior: smooth; }
-    reviews_slider.style.scrollBehavior = "smooth";
-
-    // Tombol Next
-    nextBtn.onclick = () => {
-        reviews_slider.scrollLeft += lebar_slide
-    }}
+    slider.style.scrollBehavior = 'smooth';
+    document.getElementById('next-btn').onclick = () => slider.scrollLeft += step();
+    document.getElementById('prev-btn').onclick = () => slider.scrollLeft -= step();
+}
 
 let faqItems = document.querySelectorAll('.faq .row .box-container .box');
 
@@ -190,3 +193,38 @@ faqItems.forEach(item => {
         }
     };
 });
+
+// animasi muncul saat bagian halaman terlihat di layar
+if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const targets = document.querySelectorAll([
+        '.heading-container h3', '.heading-container .breadcrumb', '.heading',
+        '.home .content > *', '.card-hero .content > *', '.partners .flex img',
+        '.container .row > *', '.about .row > *', '.solution-feature .flex > *',
+        '.loan-features .row .content', '.box-container > .box', '.riview-slider .slide',
+        '.emi-calculation .row > *', '.emi-service section > *', '.get-started .row',
+        '.branches img', '.login-form form', '.contact .row > *', '.contact-boxes .box',
+        '.faq .row > *', '.footer .box'
+    ].join(','));
+    const animations = new Map();
+
+    // Web Animations: tidak menimpa class atau efek hover yang sudah ada
+    targets.forEach(el => {
+        const index = [...el.parentElement.children].indexOf(el);
+        const animation = el.animate(
+            [{ opacity: 0, translate: '0 3rem' }, { opacity: 1, translate: '0 0' }],
+            { duration: 600, delay: Math.min(index, 5) * 100, easing: 'ease-out', fill: 'backwards' }
+        );
+        animation.pause();
+        animations.set(el, animation);
+    });
+
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                animations.get(entry.target).play();
+                observer.unobserve(entry.target);
+            }
+        });
+    });
+    targets.forEach(el => observer.observe(el));
+}
